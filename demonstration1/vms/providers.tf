@@ -8,6 +8,7 @@ terraform {
   }
 }
 
+
 provider "yandex" {
   service_account_key_file = file("/home/yury/HW/terraform/04/secrets/authorized_key.json")
   cloud_id  = var.cloud_id

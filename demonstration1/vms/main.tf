@@ -1,30 +1,23 @@
-#создаем облачную сеть
-resource "yandex_vpc_network" "develop" {
-  name = "develop"
+module "vpc_develop_a" {
+  source   = "../vpc"
+  env_name = "analitics"
+  zone     = "ru-central1-a"
+  cidr     = "10.0.1.0/24"
 }
 
-#создаем подсеть
-resource "yandex_vpc_subnet" "develop_a" {
-  name           = "develop-ru-central1-a"
-  zone           = "ru-central1-a"
-  network_id     = yandex_vpc_network.develop.id
-  v4_cidr_blocks = ["10.0.1.0/24"]
+module "vpc_develop_b" {
+  source   = "../vpc"
+  env_name = "marketing"
+  zone     = "ru-central1-b"
+  cidr     = "10.0.2.0/24"
 }
-
-resource "yandex_vpc_subnet" "develop_b" {
-  name           = "develop-ru-central1-b"
-  zone           = "ru-central1-b"
-  network_id     = yandex_vpc_network.develop.id
-  v4_cidr_blocks = ["10.0.2.0/24"]
-}
-
 
 module "marketing" {
   source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=main"
   env_name       = "develop" 
-  network_id     = yandex_vpc_network.develop.id
-  subnet_zones   = ["ru-central1-a","ru-central1-b"]
-  subnet_ids     = [yandex_vpc_subnet.develop_a.id,yandex_vpc_subnet.develop_b.id]
+  network_id     = module.vpc_develop_a.network_id  
+  subnet_zones   = ["ru-central1-a", "ru-central1-b"]
+  subnet_ids     = [module.vpc_develop_a.subnet_id, module.vpc_develop_b.subnet_id]
   instance_name  = "webs"
   instance_count = 2
   image_family   = "ubuntu-2004-lts"
@@ -36,7 +29,9 @@ module "marketing" {
   }
 
   metadata = {
-    user-data          = data.template_file.cloudinit.rendered #Для демонстрации №3
+    user-data = templatefile("${path.module}/cloud-init.yml", {
+      ssh_public_key = file("/home/yury/HW/terraform/04/secrets/yandex-cloud-key.pub")
+    })
     serial-port-enable = 1
   }
 
@@ -45,9 +40,9 @@ module "marketing" {
 module "analytics" {
   source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=main"
   env_name       = "stage"
-  network_id     = yandex_vpc_network.develop.id
+  network_id     = module.vpc_develop_a.network_id
   subnet_zones   = ["ru-central1-a"]
-  subnet_ids     = [yandex_vpc_subnet.develop_a.id]
+  subnet_ids     = [module.vpc_develop_a.subnet_id]
   instance_name  = "web-stage"
   instance_count = 1
   image_family   = "ubuntu-2004-lts"
@@ -60,12 +55,15 @@ module "analytics" {
   }
   
   metadata = {
-    user-data          = data.template_file.cloudinit.rendered #Для демонстрации №3
+    user-data = templatefile("${path.module}/cloud-init.yml", {
+      ssh_public_key = file("/home/yury/HW/terraform/04/secrets/yandex-cloud-key.pub")
+    })
     serial-port-enable = 1
   }
 
 }
 
+/*
 #Пример передачи cloud-config в ВМ для демонстрации №3
 data "template_file" "cloudinit" {
   template = file("${path.module}/cloud-init.yml")
@@ -73,4 +71,36 @@ data "template_file" "cloudinit" {
   vars = {
     ssh_public_key = file("/home/yury/HW/terraform/04/secrets/yandex-cloud-key.pub")  
   }
+}
+*/
+
+# ../vpc/outputs.tf - ДОЛЖЕН ВЫГЛЯДЕТЬ ТАК:
+
+# Output для проверки в корневом модуле vms/main.tf
+output "vpc_a_info" {
+  value = {
+    network_id = module.vpc_develop_a.network_id
+    subnet_id  = module.vpc_develop_a.subnet_id
+    zone       = module.vpc_develop_a.zone
+    cidr       = module.vpc_develop_a.cidr
+  }
+  description = "Информация о VPC в зоне A"
+}
+
+output "vpc_b_info" {
+  value = {
+    network_id = module.vpc_develop_b.network_id
+    subnet_id  = module.vpc_develop_b.subnet_id
+    zone       = module.vpc_develop_b.zone
+    cidr       = module.vpc_develop_b.cidr
+  }
+  description = "Информация о VPC в зоне B"
+}
+
+output "vm_instances" {
+  value = {
+    marketing = module.marketing[*]
+    analytics = module.analytics[*]
+  }
+  description = "Созданные виртуальные машины"
 }
