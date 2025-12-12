@@ -8,7 +8,6 @@ terraform {
   }
 }
 
-
 # Создаем сеть
 resource "yandex_vpc_network" "network" {
   name = var.env_name
