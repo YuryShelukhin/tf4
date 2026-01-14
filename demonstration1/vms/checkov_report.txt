@@ -1,0 +1,27 @@
+2026-01-14 23:51:48,576 [MainThread  ] [WARNI]  Failed to download module git::https://github.com/udjin10/yandex_compute_instance.git?ref=1.0.0 (for external modules, the --download-external-modules flag is required)
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.2.497 
+
+terraform scan results:
+
+Passed checks: 2, Failed checks: 2, Skipped checks: 0
+
+Check: CKV_TF_2: "Ensure Terraform module sources use a tag with a version number"
+	PASSED for resource: marketing
+	File: /main.tf:16-39
+Check: CKV_TF_2: "Ensure Terraform module sources use a tag with a version number"
+	PASSED for resource: analytics
+	File: /main.tf:42-66
+Check: CKV_TF_1: "Ensure Terraform module sources use a commit hash"
+	FAILED for resource: marketing
+	File: /main.tf:16-39
+Check: CKV_TF_1: "Ensure Terraform module sources use a commit hash"
+	FAILED for resource: analytics
+	File: /main.tf:42-66
+
