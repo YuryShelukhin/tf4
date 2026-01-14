@@ -1,0 +1,16 @@
+
+Error: Module source has changed
+
+  on main.tf line 17, in module "marketing":
+  17:   source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=1.0.0"
+
+The source address was changed since this module was installed. Run
+"terraform init" to install all modules required by this configuration.
+
+Error: Module source has changed
+
+  on main.tf line 43, in module "analytics":
+  43:   source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=1.0.0"
+
+The source address was changed since this module was installed. Run
+"terraform init" to install all modules required by this configuration.

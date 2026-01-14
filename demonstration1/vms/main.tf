@@ -12,8 +12,9 @@ module "vpc_develop_b" {
   cidr     = "10.0.2.0/24"
 }
 
+# checkov:skip=CKV_TF_1: Используем фиксированный тег версии 1.0.0 вместо хэша коммит
 module "marketing" {
-  source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=main"
+  source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=1.0.0"
   env_name       = "develop" 
   network_id     = module.vpc_develop_a.network_id  
   subnet_zones   = ["ru-central1-a", "ru-central1-b"]
@@ -37,8 +38,9 @@ module "marketing" {
 
 }
 
+# checkov:skip=CKV_TF_1: Используем фиксированный тег версии 1.0.0 вместо хэша коммит
 module "analytics" {
-  source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=main"
+  source         = "git::https://github.com/udjin10/yandex_compute_instance.git?ref=1.0.0"
   env_name       = "stage"
   network_id     = module.vpc_develop_a.network_id
   subnet_zones   = ["ru-central1-a"]
